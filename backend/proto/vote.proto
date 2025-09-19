@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package votesystem.v1;
+
+option go_package = "votesystem/backend/proto/votev1";
+
+// 投票服务定义
+service VoteService {
+  // 创建投票
+  rpc CreateVote(CreateVoteRequest) returns (CreateVoteResponse);
+  
+  // 获取投票列表
+  rpc GetVotes(GetVotesRequest) returns (GetVotesResponse);
+  
+  // 获取单个投票详情
+  rpc GetVote(GetVoteRequest) returns (GetVoteResponse);
+  
+  // 提交投票
+  rpc SubmitVote(SubmitVoteRequest) returns (SubmitVoteResponse);
+  
+  // 获取投票结果
+  rpc GetVoteResults(GetVoteResultsRequest) returns (GetVoteResultsResponse);
+}
+
+// 用户服务定义
+service UserService {
+  // 创建用户
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  // 列出用户
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+}
+
+// 投票选项
+message VoteOption {
+  string id = 1;
+  string text = 2;
+  int32 count = 3;
+}
+
+// 投票
+message Vote {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  repeated VoteOption options = 4;
+  int64 created_at = 5;
+  int64 expires_at = 6;
+  bool is_active = 7;
+  string voter_id = 8; // 关联创建人/当前用户
+}
+
+// 创建投票请求
+message CreateVoteRequest {
+  string title = 1;
+  string description = 2;
+  repeated string option_texts = 3;
+  int64 expires_at = 4;
+  string voter_id = 5; // 前端当前用户ID
+}
+
+// 创建投票响应
+message CreateVoteResponse {
+  Vote vote = 1;
+}
+
+// 获取投票列表请求
+message GetVotesRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+// 获取投票列表响应
+message GetVotesResponse {
+  repeated Vote votes = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+// 获取单个投票请求
+message GetVoteRequest {
+  string vote_id = 1;
+}
+
+// 获取单个投票响应
+message GetVoteResponse {
+  Vote vote = 1;
+}
+
+// 提交投票请求
+message SubmitVoteRequest {
+  string vote_id = 1;
+  string option_id = 2;
+  string voter_id = 3;
+}
+
+// 提交投票响应
+message SubmitVoteResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// 获取投票结果请求
+message GetVoteResultsRequest {
+  string vote_id = 1;
+}
+
+// 获取投票结果响应
+message GetVoteResultsResponse {
+  Vote vote = 1;
+  int32 total_votes = 2;
+}
+
+// 用户相关消息
+message User {
+  string user_id = 1;
+  string user_name = 2;
+}
+
+message CreateUserRequest {
+  string user_name = 1;
+}
+
+message CreateUserResponse {
+  User user = 1;
+}
+
+message ListUsersRequest {}
+
+message ListUsersResponse {
+  repeated User users = 1;
+}
